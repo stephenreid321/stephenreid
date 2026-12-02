@@ -2,9 +2,10 @@ name: Export from Goodreads
 
 # Goodreads has no API for the library export, so this exports it as a signed-in browser would, with the Cookie header
 # of one (the GOODREADS_COOKIE secret), on the self-hosted runner on Stephen's Mac (label mac), so Goodreads sees
-# the session from the Mac it was signed in on. It commits data/goodreads_library_export.csv to master if it's changed,
-# and rebuilds the site. It runs only while the Mac is on; until then the site keeps the export last committed. The
-# Cloudflare Worker in cloudflare/ starts it weekly, as GitHub's own schedule starts runs late or not at all
+# the session from the Mac it was signed in on. It adds the cover of each book read that has none to site/images/books,
+# and commits them and data/goodreads_library_export.csv to master if they've changed, and rebuilds the site. It runs
+# only while the Mac is on; until then the site keeps the export last committed. The Cloudflare Worker in cloudflare/
+# starts it weekly, as GitHub's own schedule starts runs late or not at all
 on:
   workflow_dispatch:
 
@@ -36,6 +37,6 @@ jobs:
     - name: Commit and rebuild the site
       uses: $/.github/actions/commit
       with:
-        paths: data/goodreads_library_export.csv
+        paths: data/goodreads_library_export.csv site/images/books
         message: Export the library from Goodreads
         then: site.yml

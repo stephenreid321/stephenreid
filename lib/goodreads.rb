@@ -1,6 +1,7 @@
 # Stephen's library export from Goodreads, into data/goodreads_library_export.csv. Goodreads has no API for it any more,
 # so this does what its Export Library button does (https://www.goodreads.com/review/import), signed in with the Cookie
-# header of a signed-in browser (GOODREADS_COOKIE): asks for a new export, waits for it, and downloads it
+# header of a signed-in browser (GOODREADS_COOKIE): asks for a new export, waits for it, and downloads it. Then it adds
+# the cover of each book read that has none yet to site/images/books, from the book's page, which needs no signing in
 module Goodreads
   BASE_URL = 'https://www.goodreads.com'.freeze
   USER_ID = '55629816'.freeze
@@ -8,15 +9,53 @@ module Goodreads
   # How long to wait for Goodreads to make the export, and how often to look
   WAIT = 5.minutes
   POLL = 5.seconds
+  COVERS_DIR = "#{ROOT}/site/images/books".freeze
+  # The widest the site shows a cover. Goodreads keeps them on Amazon's image server, which resizes one when its URL
+  # asks (._SX480_ before .jpg), so it comes this wide rather than as large as it was uploaded
+  COVER_WIDTH = 480
+
+  # A cover that couldn't be added, as the book has none on Goodreads or it didn't download
+  class CoverError < StandardError; end
 
   class << self
     def fetch
       csv = export
       File.write(EXPORT_PATH, csv)
-      puts "Goodreads: #{CSV.parse(csv, headers: true).count} books"
+      books = CSV.parse(csv, headers: true)
+      puts "Goodreads: #{books.count} books"
+      add_covers(books)
     end
 
     private
+
+    # The cover of each book read that has none in site/images/books. One that can't be added is skipped, saying why,
+    # so the export is still committed, and tried again next time
+    def add_covers(books)
+      books.each do |book|
+        path = "#{COVERS_DIR}/#{book['Book Id']}.jpg"
+        next unless book['Exclusive Shelf'] == 'read' && !File.exist?(path)
+
+        File.binwrite(path, cover(book['Book Id']))
+        puts "Goodreads: added the cover of #{book['Title']}"
+      rescue CoverError, Faraday::Error => e
+        puts "Goodreads: no cover for #{book['Title']} (#{book['Book Id']}): #{e.message}"
+      end
+    end
+
+    # The cover of the book, COVER_WIDTH wide, as a JPEG, from the og:image of its page
+    def cover(book_id)
+      page = Faraday.get("#{BASE_URL}/book/show/#{book_id}", nil, Http.browser_headers(BASE_URL))
+      raise CoverError, "its page didn't load: #{page.status}" unless page.success?
+
+      url = Nokogiri::HTML(page.body).at('meta[property="og:image"]')&.[]('content')
+      # Without a cover, it's Goodreads' picture of no cover
+      raise CoverError, "it has none on Goodreads: #{url.inspect}" unless url&.match?(%r{/compressed\.photo\.goodreads\.com/.+\.jpg\z})
+
+      image = Faraday.get(url.sub(/\.jpg\z/, "._SX#{COVER_WIDTH}_.jpg"))
+      raise CoverError, "it didn't download: #{image.status}" unless image.success? && image.headers['Content-Type'] == 'image/jpeg'
+
+      image.body
+    end
 
     def export
       http = client

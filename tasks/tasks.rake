@@ -15,7 +15,7 @@ namespace :data do
     SubstackSurfacer.fetch
   end
 
-  desc 'Export the library from Goodreads into data/goodreads_library_export.csv (needs GOODREADS_COOKIE)'
+  desc 'Export the library from Goodreads into data/goodreads_library_export.csv, with the covers of the books read (needs GOODREADS_COOKIE)'
   task goodreads: :environment do
     Goodreads.fetch
   end
