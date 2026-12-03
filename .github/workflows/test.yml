@@ -1,4 +1,4 @@
-name: "CI: test"
+name: Test
 
 # Runs the tests (rake test: test/**/*_test.rb, and the Cloudflare Worker's) on each push and pull request. Like the lint
 # job, it doesn't hold up a deploy. The tests reach nothing outside (test/setup/outside_services.rb), so they need no

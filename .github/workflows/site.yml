@@ -1,4 +1,4 @@
-name: "Site: build and deploy"
+name: Build
 
 # Builds the site and deploys it to GitHub Pages: on each push to master, and when a workflow that fetches data has saved
 # it (`iconomi-fetch.yml`, `public-fetch.yml`, `substack.yml`, `substack-surfacer.yml`) or committed it (`goodreads.yml`).
