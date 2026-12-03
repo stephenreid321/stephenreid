@@ -1,5 +1,5 @@
-name: Rebalance Metastrategy
-run-name: ${{ inputs.scheduled && 'Rebalance Metastrategy, if ICONOMI_REBALANCE is true' || 'Rebalance Metastrategy' }}
+name: "ICONOMI: rebalance Metastrategy"
+run-name: "${{ inputs.scheduled && 'ICONOMI: rebalance Metastrategy, if ICONOMI_REBALANCE is true' || 'ICONOMI: rebalance Metastrategy' }}"
 
 # The Cloudflare Worker in cloudflare/ starts it on Fridays at 17:00 Central European time, with scheduled, so it
 # rebalances only while the ICONOMI_REBALANCE variable is true. Run by hand (Run workflow), it rebalances whatever that

@@ -1,4 +1,4 @@
-name: Post the Readwise links to Bluesky, Semble and the blyg
+name: "Readwise: post to Bluesky, Semble and the blyg"
 
 # The Cloudflare Worker in cloudflare/ starts it every three hours, as GitHub's own schedule starts runs late or not
 # at all

@@ -1,4 +1,4 @@
-name: Surface the newsletters' posts from Substack
+name: "Substack: surface the newsletters' posts"
 
 # The last 90 days' posts of every newsletter Stephen subscribes to on Substack, with their likes and the newsletter's
 # free subscribers, for /substack. Substack's Cloudflare turns away GitHub's runners, so like `substack.yml` this

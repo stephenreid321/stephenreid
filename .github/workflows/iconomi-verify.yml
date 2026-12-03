@@ -1,4 +1,4 @@
-name: Verify the new ICONOMI strategies and assets
+name: "ICONOMI: verify the new strategies and assets"
 
 # Run by hand (Run workflow), when the site's issue lists strategies and assets with no status yet
 on:

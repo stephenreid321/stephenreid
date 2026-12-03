@@ -1,4 +1,4 @@
-name: Export from Goodreads
+name: "Goodreads: export the library"
 
 # Goodreads has no API for the library export, so this exports it as a signed-in browser would, with the Cookie header
 # of one (the GOODREADS_COOKIE secret), on the self-hosted runner on Stephen's Mac (label mac), so Goodreads sees

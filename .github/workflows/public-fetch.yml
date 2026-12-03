@@ -1,4 +1,4 @@
-name: Fetch the places and the courses' notes
+name: "Places and courses: fetch"
 
 # The places on the treasure map and the courses' notes, which need no keys: fetches them into data/fetched, saves them
 # to the Actions cache, where `site.yml` restores them from, and, if they've changed, rebuilds the site. The Cloudflare

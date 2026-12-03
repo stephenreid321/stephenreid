@@ -20,7 +20,7 @@ What fetching shares is in `lib/`, set once: `Http` (a browser's headers, Host f
 
 ## Workflows
 
-Each is named in the Actions tab for what it does: Build and deploy the site (`site.yml`), Fetch from ICONOMI (`iconomi-fetch.yml`), Fetch the places and the courses' notes (`public-fetch.yml`), Rebalance Metastrategy (`iconomi-rebalance.yml`), Verify the new ICONOMI strategies and assets (`iconomi-verify.yml`), Post the Readwise links to Bluesky, Semble and the blyg (`readwise.yml`), Lint (`lint.yml`), Test (`test.yml`), Fetch from Substack (`substack.yml`), Surface the newsletters' posts from Substack (`substack-surfacer.yml`) and Export from Goodreads (`goodreads.yml`).
+Each is named in the Actions tab as `Area: what it does`, so each area's sort together: CI: lint (`lint.yml`), CI: test (`test.yml`), Goodreads: export the library (`goodreads.yml`), ICONOMI: fetch (`iconomi-fetch.yml`), ICONOMI: rebalance Metastrategy (`iconomi-rebalance.yml`), ICONOMI: verify the new strategies and assets (`iconomi-verify.yml`), Places and courses: fetch (`public-fetch.yml`), Readwise: post to Bluesky, Semble and the blyg (`readwise.yml`), Site: build and deploy (`site.yml`), Substack: fetch notes and posts (`substack.yml`) and Substack: surface the newsletters' posts (`substack-surfacer.yml`). Quote a name in the YAML, as its colon would otherwise break it. (Dependency Graph is GitHub's own, and can't be renamed.)
 
 What they share is in composite actions in `.github/actions`, used as `$/.github/actions/<name>`, so it's set once:
 

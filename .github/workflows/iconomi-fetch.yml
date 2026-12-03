@@ -1,4 +1,4 @@
-name: Fetch from ICONOMI
+name: "ICONOMI: fetch"
 
 # ICONOMI's strategies and Metastrategy: fetches them into data/fetched/iconomi.json, saves that to the Actions cache,
 # where `site.yml` restores it from, keeps the issue about new strategies and assets, and rebuilds the site. The

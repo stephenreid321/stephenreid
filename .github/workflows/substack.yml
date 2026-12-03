@@ -1,4 +1,4 @@
-name: Fetch from Substack
+name: "Substack: fetch notes and posts"
 
 # Substack's Cloudflare turns away GitHub's runners, so this runs on a self-hosted runner on Stephen's Mac (label
 # mac): it fetches the notes and posts into data/fetched and, if they've changed, saves them to the Actions cache,

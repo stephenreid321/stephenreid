@@ -110,7 +110,7 @@ module IconomiPages
       lines = items.flat_map do |kind, list|
         ["New #{kind}, with no status in data/iconomi/#{kind}.csv:", '', *list.map { |i| "- #{i.name} (#{i.ticker})" }, '']
       end
-      lines << 'Give each a status there (`verified` or `excluded`), or run Verify the new ICONOMI strategies and assets to verify them all. This ' \
+      lines << 'Give each a status there (`verified` or `excluded`), or run "ICONOMI: verify the new strategies and assets" to verify them all. This ' \
                'issue closes itself once none is left.'
       lines.join("\n")
     end
