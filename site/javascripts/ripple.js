@@ -163,8 +163,10 @@
   })
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-  // The pointer events are on the hero, so the water still responds under its text and picture
+  // The pointer events are on the hero, so hovering stirs the water under its text and picture too. A click drops a
+  // stone only on the water itself, the canvas or a layout div's empty space, not on the text, picture or button
   hero.addEventListener('pointerdown', (e) => {
+    if (!(e.target === canvas || e.target.tagName === 'DIV')) return
     dragging = true
     drop(...local(e), force)
   })
