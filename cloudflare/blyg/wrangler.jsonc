@@ -1,7 +1,7 @@
 // Stephen's blyg (https://blyg.stephenreid.net): Blygger Studio (https://github.com/blygger/blygger-studio), installed
-// from its release download, with our changes to it in index.js, local.js and local.css. The release is in release.json;
-// rake blyg:download fetches its worker.js, migrations and normalize-import-dates.mjs into this folder (they aren't
-// committed). Deploy it from here, with cloudflare/'s Wrangler:
+// from its release download, with our changes to it in index.js, local.js, local.css and local-icon.svg. The release is
+// in release.json; rake blyg:download fetches its worker.js, migrations and normalize-import-dates.mjs into this folder
+// (they aren't committed). Deploy it from here, with cloudflare/'s Wrangler:
 //   env -u CLOUDFLARE_API_TOKEN npx wrangler deploy
 // Its secrets, OWNER_PASSWORD and COOKIE_SECRET, are set with env -u CLOUDFLARE_API_TOKEN npx wrangler secret put
 {
@@ -9,14 +9,15 @@
   "name": "blyg",
   // Stephen's own account, so it deploys there whichever account Wrangler last used
   "account_id": "65bdb8a167a4c8b8da24b610ef2f3ab5",
-  // Ours, wrapping Blygger's worker.js with our changes (local.js, local.css), so an upgrade keeps them. Unbundled, Wrangler
-  // uploads the modules these rules match beside it: worker.js and local.js, and local.css as text
+  // Ours, wrapping Blygger's worker.js with our changes (local.js, local.css, local-icon.svg), so an upgrade keeps them.
+  // Unbundled, Wrangler uploads the modules these rules match beside it: worker.js and local.js, and the CSS and SVG as
+  // text
   "main": "index.js",
   "no_bundle": true,
   "find_additional_modules": true,
   "rules": [
     { "type": "ESModule", "globs": ["**/*.js"] },
-    { "type": "Text", "globs": ["**/*.css"], "fallthrough": false }
+    { "type": "Text", "globs": ["**/*.css", "**/*.svg"], "fallthrough": false }
   ],
   "compatibility_date": "2026-07-01",
   "compatibility_flags": ["nodejs_compat"],
