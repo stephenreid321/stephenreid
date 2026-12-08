@@ -46,6 +46,8 @@ Stephen's blyg, at https://blyg.stephenreid.net/ (Blygger in the footer), is [Bl
 
 It's installed from the release download, not from source, so there's nothing of Blygger's to merge. `cloudflare/blyg/wrangler.jsonc` is its deployment config and `cloudflare/blyg/release.json` the release, with its archive's hash. `rake blyg:download` (`lib/blygger_release.rb`) downloads that release, checks it against the release's `SHA256SUMS` and the pinned hash, and extracts `worker.js`, `migrations/` and `normalize-import-dates.mjs` into `cloudflare/blyg`, where they're ignored. Run Wrangler from `cloudflare/blyg`, where `npx wrangler` is `cloudflare/`'s, pinned (`npm ci` there first), and with `env -u CLOUDFLARE_API_TOKEN`, as above.
 
+Our changes to it are kept apart from Blygger's `worker.js`, so an upgrade leaves them as they are: the Worker's entry point (`main`) is our `cloudflare/blyg/index.js`, which re-exports `worker.js` (`PublicHtml` too, which `wrangler.jsonc` caches) and wraps its `fetch` with `local.js`, which adds `local.css` after the Studio's own stylesheet (`/studio/app.css`), so its rules win over Blygger's of the same specificity (the top bar's colour, say). Change the Studio's look there, never in `worker.js`. If a release renames a class, its rule stops matching and the Studio looks as Blygger made it. `cloudflare/blyg.test.js` tests the wrapper, against a fake of Blygger's Worker
+
 To upgrade it, to the newest release at least 7 days old (they come out several times a day): read the changelog's **Migrations:** lines since ours, `rake blyg:download VERSION=x.y.z` (which refuses a release under a week old and pins the new hash), then from `cloudflare/blyg`:
 
 ```bash
@@ -58,7 +60,7 @@ and commit `release.json`. `rake blyg:post` publishes to it with its owner API, 
 
 ## Tests
 
-`rake test` runs them all: the Ruby tests (`test/**/*_test.rb`, Minitest, in one process, in about a second) and the Cloudflare Worker's (`cloudflare/*.test.js`, Node's own test runner). `rake test:<path>` runs one file, by its path in `test/` without `_test.rb` (`rake test:iconomi/strategy`); `bundle exec ruby -I test test/iconomi/strategy_test.rb -n /fee/` runs the tests in it whose names match.
+`rake test` runs them all: the Ruby tests (`test/**/*_test.rb`, Minitest, in one process, in about a second) and the Cloudflare Workers' (`cloudflare/*.test.js`, Node's own test runner: the scheduler's and our changes to the blyg's). `rake test:<path>` runs one file, by its path in `test/` without `_test.rb` (`rake test:iconomi/strategy`); `bundle exec ruby -I test test/iconomi/strategy_test.rb -n /fee/` runs the tests in it whose names match.
 
 - `test/test_config.rb` boots `lib/` and loads `test/setup`; helpers every test uses are in `test/helpers/test_helpers.rb`, and those the files on a subject share in a module of their own there (`IconomiHelpers`, `ReadwiseHelpers`). A test file is in a folder per area (`test/iconomi/`, `test/substack/`), with a class named for its area and subject (`IconomiStrategyTest`), as they all load into one process
 - Tests reach nothing outside (`test/setup/outside_services.rb`): every Faraday request goes through Faraday's test adapter, which answers only what the test stubbed with `stub_http` and refuses anything else, and ICONOMI's websocket is refused unless the test fakes it with `stub_websocket`. faraday-retry's waits are recorded (`OutsideServices.retry_waits`), not slept. Stub what's outside (the HTTP), never what's under test, and make the fake able to say no: a 429, a 5xx, a refusal

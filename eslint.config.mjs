@@ -5,7 +5,7 @@ import globals from 'globals'
 // (config/frontend_dependencies.rb)
 export default [
   {
-    ignores: ['node_modules/**', 'cloudflare/node_modules/**', 'cloudflare/blyg/**', 'vendor/**', 'site/fonts/**', '_site/**']
+    ignores: ['node_modules/**', 'cloudflare/node_modules/**', 'cloudflare/blyg/worker.js', 'cloudflare/blyg/normalize-import-dates.mjs', 'cloudflare/blyg/.wrangler/**', 'vendor/**', 'site/fonts/**', '_site/**']
   },
   js.configs.recommended,
   {
@@ -24,7 +24,8 @@ export default [
       'no-empty': ['error', { allowEmptyCatch: true }]
     }
   },
-  // The Cloudflare Worker that starts the scheduled workflows, an ES module
+  // The Cloudflare Workers, ES modules: the one that starts the scheduled workflows, and our changes to the blyg's
+  // (Blygger's own worker.js, downloaded, is ignored)
   {
     files: ['cloudflare/**/*.js'],
     languageOptions: {

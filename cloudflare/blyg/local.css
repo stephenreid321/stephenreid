@@ -1,0 +1,11 @@
+/* Our changes to Blygger Studio's look, after its own stylesheet (/studio/app.css), so they win over its rules of the same
+   specificity. Blygger's class names can change in a release: if one does, its rule here stops matching, and the Studio
+   looks as Blygger made it */
+
+/* The top bar, in the site's dark theme's colours (site/stylesheets/dark.scss) rather than the theme's accent, which
+   Blygger paints it with. Links and buttons keep the accent */
+.topbar {
+  background: #1e2027;
+  color: #fff;
+  border-bottom: 2px solid #b16dc6;
+}
