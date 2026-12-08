@@ -1,0 +1,147 @@
+name: Update packages
+
+# Updates the gems, the CDN files, the npm packages and the actions to the newest releases out of the 7-day cooldown
+# (rake packages:update, lib/package_updates.rb) and opens a pull request with the changes, or updates the one already
+# open, on the package-updates branch, which each run rebuilds from master. The Cloudflare Worker in cloudflare/ starts
+# it each night, as GitHub's own schedule starts runs late or not at all
+#
+# Auth: the PACKAGE_UPDATES_TOKEN secret, a fine-grained token for this repo with Contents, Pull requests and Workflows:
+# Read and write. Not the workflow's own token: that can't push changes to workflow files (the actions' pins), and its
+# pushes and pull requests start no workflows, so the tests and linters wouldn't run on the pull request
+#
+# Two jobs. The update job writes what the registries say into the lockfiles and runs Bundler, npm and Dart Sass on
+# them, with a read-only token and no secrets, and hands on only a patch. The publish job, on a fresh runner, updates
+# the actions' pins, checks the patch touches only the files the update job updates, applies it, and only then has
+# PACKAGE_UPDATES_TOKEN. So nothing the update job fetched can push a workflow of its own with it
+#
+# Notifying: PACKAGE_UPDATES_TOKEN is Stephen's, and GitHub doesn't notify anyone of their own activity, so the pull
+# request it opens would notify nobody. The workflow's own token (github-actions[bot]) comments on a new one mentioning
+# NOTIFY, which notifies them like anyone else's mention
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: package-updates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+    - name: Git checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    # Not setup-ruby's bundler-cache: it freezes the lockfile, which bundle lock --update changes, and this job saves
+    # no cache for another to restore. With no ruby-version, it reads .ruby-version
+    - name: Install Ruby
+      uses: ruby/setup-ruby@f9c4492e86def3e644ab32a0ef185eda5b0c20d0 # v1.342.0
+
+    - name: Install the gems
+      run: bundle install --quiet
+
+    # For npm update and Dart Sass. No npm cache, so nothing this job fetches is kept for another run
+    - name: Install Node
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+
+    - name: Update the gems, CDN files and npm packages
+      run: |
+        mkdir "$RUNNER_TEMP/updates"
+        bundle exec rake packages:update SECTIONS='gems frontend npm' SUMMARY="$RUNNER_TEMP/updates/summary.md"
+        git diff -- Gemfile.lock config/frontend_package.json config/frontend_integrity.json site/stylesheets/dark.css \
+          site/stylesheets/light.css package.json package-lock.json cloudflare/package.json cloudflare/package-lock.json \
+          > "$RUNNER_TEMP/updates/packages.patch"
+
+    - name: Hand on the patch
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: updates
+        path: ${{ runner.temp }}/updates
+        retention-days: 1
+
+  publish:
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+    - name: Git checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    # The gems of master's Gemfile.lock, before the patch changes it
+    - name: Install Ruby
+      uses: $/.github/actions/setup-ruby
+
+    - name: Update the actions' pins
+      run: bundle exec rake packages:update SECTIONS=actions SUMMARY="$RUNNER_TEMP/actions.md"
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+
+    - name: Get the patch
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: updates
+        path: ${{ runner.temp }}/updates
+
+    # The patch is untrusted: it may change only the files the update job updates, in place (no new, deleted, renamed
+    # or symlinked files, nor mode changes, which --summary lists)
+    - name: Apply the gem, CDN and npm updates
+      run: |
+        patch="$RUNNER_TEMP/updates/packages.patch"
+        if [ -s "$patch" ]; then
+          files='Gemfile\.lock|config/frontend_(package|integrity)\.json|site/stylesheets/(dark|light)\.css|(cloudflare/)?package(-lock)?\.json'
+          unexpected=$(git apply --numstat "$patch" | cut -f3 | grep -vxE "$files" || true)
+          if [ -n "$unexpected" ]; then
+            echo "::error::The patch changes files it shouldn't: $unexpected"
+            exit 1
+          fi
+          if [ -n "$(git apply --summary "$patch")" ]; then
+            echo '::error::The patch adds, deletes, renames or changes the mode of a file'
+            exit 1
+          fi
+          git apply "$patch"
+        fi
+        cat "$RUNNER_TEMP/updates/summary.md" "$RUNNER_TEMP/actions.md" > "$RUNNER_TEMP/summary.md"
+
+    - name: Open or update the pull request
+      env:
+        GH_TOKEN: ${{ secrets.PACKAGE_UPDATES_TOKEN }}
+        BOT_TOKEN: ${{ github.token }}
+        NOTIFY: stephenreid321
+      run: |
+        if [ -z "$GH_TOKEN" ]; then
+          echo "::error::Set the PACKAGE_UPDATES_TOKEN secret (see the top of this workflow)"
+          exit 1
+        fi
+        open=$(gh pr list --head package-updates --state open --json number --jq '.[0].number')
+        if git diff --quiet; then
+          echo 'Nothing to update'
+          if [ -n "$open" ]; then
+            gh pr close "$open" --delete-branch --comment 'Everything here is on master now, or no longer applies.'
+          fi
+          exit 0
+        fi
+        git checkout -B package-updates
+        git add Gemfile.lock config/frontend_package.json config/frontend_integrity.json site/stylesheets/dark.css \
+          site/stylesheets/light.css package.json package-lock.json cloudflare/package.json cloudflare/package-lock.json .github
+        git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+          commit --quiet -m 'Update the packages to the newest releases out of the 7-day cooldown (rake packages:update)'
+        git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" package-updates
+        if [ -n "$open" ]; then
+          gh pr edit "$open" --body-file "$RUNNER_TEMP/summary.md"
+        else
+          url=$(gh pr create --base master --head package-updates --title 'Update packages' --body-file "$RUNNER_TEMP/summary.md")
+          GH_TOKEN="$BOT_TOKEN" gh pr comment "$url" --body "@$NOTIFY New package updates to review."
+        fi

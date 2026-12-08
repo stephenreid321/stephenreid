@@ -17,6 +17,8 @@ export const RUNS = [
   )),
   // Mondays at 06:00
   { workflow: 'goodreads.yml', due: (t) => t.weekday === 'Mon' && t.hour === 6 },
+  // Each night at 02:00
+  { workflow: 'package-updates.yml', due: (t) => t.hour === 2 },
   // Fridays at 17:00. scheduled makes the workflow rebalance only while the ICONOMI_REBALANCE variable is true
   { workflow: 'iconomi-rebalance.yml', due: (t) => t.weekday === 'Fri' && t.hour === 17, inputs: { scheduled: 'true' } }
 ]

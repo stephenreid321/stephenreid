@@ -20,6 +20,8 @@ class CooldownTest < ActiveSupport::TestCase
 
   test 'every task that installs or pins a dependency keeps to it' do
     %w[lib/frontend_integrity.rb lib/blygger_release.rb].each { |file| assert_includes File.read(File.join(ROOT, file)), 'Cooldown.check!', file }
+    assert_includes File.read(File.join(ROOT, 'lib/package_updates.rb')), 'Cooldown.before(today:'
+    assert_includes File.read(File.join(ROOT, 'lib/package_updates.rb')), "--before=\#{Cooldown.before}"
     assert_includes File.read(File.join(ROOT, 'lib/stylesheets.rb')), "--before=\#{Cooldown.before}"
     assert_includes File.read(File.join(ROOT, 'Gemfile')), "cooldown: #{Cooldown::DAYS}"
   end

@@ -21,6 +21,13 @@ test("exports from Goodreads on Mondays at 06:00 in Stockholm, with the three-ho
   assert.ok(!workflows(Date.UTC(2026, 0, 12, 8)).includes('goodreads.yml'))
 })
 
+test('updates the packages each night at 02:00 in Stockholm, and at no other hour', () => {
+  // 02:00 in Stockholm: 01:00 UTC in winter, 00:00 UTC in summer
+  assert.deepEqual(workflows(Date.UTC(2026, 0, 14, 1)), ['package-updates.yml'])
+  assert.deepEqual(workflows(Date.UTC(2026, 6, 15, 0)), ['package-updates.yml'])
+  assert.ok(!workflows(Date.UTC(2026, 0, 14, 2)).includes('package-updates.yml'))
+})
+
 test('rebalances on Fridays at 17:00 in Stockholm, as scheduled, and on no other day', () => {
   // Friday 16 January 2026, 17:00 in Stockholm
   const friday = dueRuns(Date.UTC(2026, 0, 16, 16))

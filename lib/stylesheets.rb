@@ -13,9 +13,9 @@ module Stylesheets
     end
 
     # Installs Bootstrap and Dart Sass from npm, packages from before the cooldown only, and compiles each theme to
-    # its CSS, with a header saying not to edit it
-    def build
-      bootstrap = FRONTEND_VERSIONS.fetch('bootstrap')
+    # its CSS, with a header saying not to edit it. With another Bootstrap, when PackageUpdates has just moved
+    # config/frontend_package.json to it, after FRONTEND_VERSIONS was read
+    def build(bootstrap: FRONTEND_VERSIONS.fetch('bootstrap'))
       raise 'rake stylesheets:build needs Node (npm)' unless system('npm --version', out: File::NULL)
 
       Dir.mktmpdir do |modules|
