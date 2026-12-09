@@ -16,18 +16,18 @@
 ### Meditation
 
 *   Retreats and courses with teachers qualified by [Rob Burbea](https://hermesamara.org):
-  *   [Deep Joy: A Samadhi Retreat](https://nirodha.fi/retreat-09-2025/) with Yahel Avigur and Sari Markkanen at Heponiemi, Finland (Sep 2025, 6 days)
-  *   [The Eye of the Heart: Tracing a Path to Soulfulness](https://nirodha.fi/retreat-03-25/) with Catherine McGee and Juha Penttilä at The Friendship Inn, Finland (Mar 2025, 9 days)
-  *   [Freedom in Everything](https://hermesamara.org/), Hermes Amara Foundation annual retreat with Yahel Avigur and Juha Penttilä at Colehayes Park, UK (Dec 2023, 6 days)
-  *   [The Eye of the Heart: Tracing a Path to Soulfulness](https://dharmaseed.org/retreats/5700/) with Catherine McGee and Yahel Avigur at Gaia House (Sep 2023, 9 days)
-  *   [Seeing Through Dualities, Deepening in Emptiness](https://dharmacourse.org/seeing-through-dualities-deepening-in-emptiness/) with Yahel Avigur and Susy Keely, online (Jan – Mar 2023)
-  *   [Liberating Ways of Looking](https://dharmaseed.org/retreats/5347) with Yahel Avigur and Kirsten Kratz at Gaia House (Oct 2022, 7 days)
-  *   [The Courageous Heart](https://dharmaseed.org/retreats/5054/) with Kirsten Kratz and Laura Bridgman at Gaia House (Dec 2021, 3 days)
+    *   [Deep Joy: A Samadhi Retreat](https://nirodha.fi/retreat-09-2025/) with Yahel Avigur and Sari Markkanen at Heponiemi, Finland (Sep 2025, 6 days)
+    *   [The Eye of the Heart: Tracing a Path to Soulfulness](https://nirodha.fi/retreat-03-25/) with Catherine McGee and Juha Penttilä at The Friendship Inn, Finland (Mar 2025, 9 days)
+    *   [Freedom in Everything](https://hermesamara.org/), Hermes Amara Foundation annual retreat with Yahel Avigur and Juha Penttilä at Colehayes Park, UK (Dec 2023, 6 days)
+    *   [The Eye of the Heart: Tracing a Path to Soulfulness](https://dharmaseed.org/retreats/5700/) with Catherine McGee and Yahel Avigur at Gaia House (Sep 2023, 9 days)
+    *   [Seeing Through Dualities, Deepening in Emptiness](https://dharmacourse.org/seeing-through-dualities-deepening-in-emptiness/) with Yahel Avigur and Susy Keely, online (Jan – Mar 2023)
+    *   [Liberating Ways of Looking](https://dharmaseed.org/retreats/5347) with Yahel Avigur and Kirsten Kratz at Gaia House (Oct 2022, 7 days)
+    *   [The Courageous Heart](https://dharmaseed.org/retreats/5054/) with Kirsten Kratz and Laura Bridgman at Gaia House (Dec 2021, 3 days)
 *   Other retreats:
-  *   Jhana retreat with [Jhourney](https://pages.jhourney.io/spring-retreats), online (Apr 2024, 7 days)
-  *   [The Boundless Heart of Metta](https://dharmaseed.org/retreats/5099) with Zohar Lavie and Jake Dartington at Gaia House (Mar 2022, 4 days)
-  *   Vipassana at [Dhamma Dipa](https://www.dipa.dhamma.org/) (Feb 2017, 10 days)
-  *   Sensory Awareness with [Lee Lesser](http://www.returntooursenses.com/) at the [Esalen Institute](https://www.esalen.org/) (Nov 2015, 2 days)
+    *   Jhana retreat with [Jhourney](https://pages.jhourney.io/spring-retreats), online (Apr 2024, 7 days)
+    *   [The Boundless Heart of Metta](https://dharmaseed.org/retreats/5099) with Zohar Lavie and Jake Dartington at Gaia House (Mar 2022, 4 days)
+    *   Vipassana at [Dhamma Dipa](https://www.dipa.dhamma.org/) (Feb 2017, 10 days)
+    *   Sensory Awareness with [Lee Lesser](http://www.returntooursenses.com/) at the [Esalen Institute](https://www.esalen.org/) (Nov 2015, 2 days)
 
 ### Swimrun & triathlon
 
