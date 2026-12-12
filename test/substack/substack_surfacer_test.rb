@@ -35,12 +35,12 @@ class SubstackSurfacerTest < ActiveSupport::TestCase
     [data['substack_surfacer'], out]
   end
 
-  test "fetches the last 90 days' posts of each newsletter on the profile, and those it helps run, with their likes per 100 free subscribers" do
+  test "fetches the last 180 days' posts of each newsletter on the profile, and those it helps run, with their likes per 100 free subscribers" do
     stub_http do |stub|
       stub.get(PROFILE_PAGE) do
         [200, {}, preloads('profile' => { 'subscriptions' => [subscription('one'), subscription('two', 'two.com')], 'publicationUsers' => [subscription('mine')] })]
       end
-      stub_newsletter(stub, 'https://one.substack.com', [post(1, 1.day.ago, likes: 5), post(2, 100.days.ago)])
+      stub_newsletter(stub, 'https://one.substack.com', [post(1, 1.day.ago, likes: 5), post(2, 200.days.ago)])
       stub_newsletter(stub, 'https://two.com', [post(3, 2.days.ago, audience: 'only_paid', publishedBylines: [])], subscribers: '4.8K+')
       stub_newsletter(stub, 'https://mine.substack.com', [post(4, 3.days.ago)], subscribers: 'many')
     end
@@ -48,7 +48,7 @@ class SubstackSurfacerTest < ActiveSupport::TestCase
     data, out = fetch
 
     assert_match(/3 newsletters/, out)
-    assert_equal 90, data['days']
+    assert_equal 180, data['days']
     posts = data['posts'].index_by { |p| p['post_id'] }
 
     assert_equal [1, 3, 4], posts.keys
@@ -58,11 +58,11 @@ class SubstackSurfacerTest < ActiveSupport::TestCase
     assert_nil posts[4]['likes_per_100_free_subscribers']
   end
 
-  test 'pages back through the archive until a page reaches before the 90 days, and finds the posts of hidden sections too' do
+  test 'pages back through the archive until a page reaches before the 180 days, and finds the posts of hidden sections too' do
     recent = Array.new(30) { |i| post(100 + i, (i + 1).hours.ago) }
     stub_http do |stub|
       stub.get(PROFILE_PAGE) { [200, {}, preloads('profile' => { 'subscriptions' => [subscription('one')] })] }
-      stub_newsletter(stub, 'https://one.substack.com', recent + [post(1, 95.days.ago)] + Array.new(30) { |i| post(200 + i, (100 + i).days.ago) },
+      stub_newsletter(stub, 'https://one.substack.com', recent + [post(1, 185.days.ago)] + Array.new(30) { |i| post(200 + i, (200 + i).days.ago) },
                       sections: [{ 'id' => 7, 'hide_posts_from_pub_listings' => true }, { 'id' => 8 }],
                       section_posts: { 7 => [post(9, 1.day.ago), recent.first] })
     end
@@ -144,7 +144,7 @@ class SubstackSurfacerTest < ActiveSupport::TestCase
              post(2, 1.day.ago).merge('newsletter_url' => 'https://a.com', 'free_subscribers' => nil, 'likes_per_100_free_subscribers' => nil),
              post(3, 1.day.ago).merge('newsletter_url' => 'https://b.com', 'free_subscribers' => '10', 'likes_per_100_free_subscribers' => 9.996),
              post(4, 1.day.ago).merge('newsletter_url' => SubstackSurfacer::SKIPPED.first)]
-    page = with_fetched(substack_surfacer: { 'fetched_at' => 'now', 'days' => 90, 'posts' => posts }) { SubstackSurfacer.for_template }
+    page = with_fetched(substack_surfacer: { 'fetched_at' => 'now', 'days' => 180, 'posts' => posts }) { SubstackSurfacer.for_template }
 
     assert_equal [3, 1, 2], page['posts'].pluck('id')
     assert_equal([['10.0', '10', 1], ['0.123', '1K', 2], [nil, nil, 2]],

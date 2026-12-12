@@ -1,6 +1,6 @@
 name: "Substack: surface the newsletters' posts"
 
-# The last 90 days' posts of every newsletter Stephen subscribes to on Substack, with their likes and the newsletter's
+# The last 180 days' posts of every newsletter Stephen subscribes to on Substack, with their likes and the newsletter's
 # free subscribers, for /substack. Substack's Cloudflare turns away GitHub's runners, so like `substack.yml` this
 # runs on the self-hosted runner on Stephen's Mac (label mac): it fetches them into data/fetched, saves them to the
 # Actions cache, where `site.yml` restores them from, and rebuilds the site. It runs only while the Mac is on; until

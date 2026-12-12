@@ -1,4 +1,4 @@
-# The posts of the last 90 days from every newsletter Stephen subscribes to on Substack, with their likes and the
+# The posts of the last 180 days from every newsletter Stephen subscribes to on Substack, with their likes and the
 # newsletter's free subscribers, so /substack can sort them by likes per subscriber. A port of
 # https://github.com/stephenreid321/substack_surfacer, into data/fetched/substack_surfacer.json (rake data:substack_surfacer).
 # Substack's Cloudflare turns away GitHub's runners, so substack-surfacer.yml runs it on Stephen's Mac
@@ -8,7 +8,7 @@ module SubstackSurfacer
   SKIPPED = %w[
     https://on.substack.com
   ].freeze
-  DAYS = 90
+  DAYS = 180
   # Newsletters fetched at once: 24 was no faster, 48 hit Substack's rate limits
   WORKERS = 12
   TIMEOUT = 10
