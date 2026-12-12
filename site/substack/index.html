@@ -8,7 +8,7 @@ container_class: container-fluid
   hours by substack-surfacer.yml), sorted by likes per 100 free subscribers. The search box shows the posts with the
   words searched for, the dropdown shows those of the last 180, 90, 30,
   7, 3 or 1 days, and the boxes those with at least so many likes and likes per 100 free subscribers, and with at most so
-  many free subscribers
+  many free subscribers. The Readwise dropdown shows those archived in Readwise Reader, or not
 {%- endcomment -%}
 {% assign surfacer = site.data.substack_surfacer %}
 <p class="lead">
@@ -44,6 +44,14 @@ container_class: container-fluid
     <label for="surfacer-max-free-subscribers" class="form-label">Max free subscribers</label>
     <input id="surfacer-max-free-subscribers" type="number" min="0" step="1" inputmode="numeric" class="form-control form-control-sm">
   </div>
+  <div class="col-auto">
+    <label for="surfacer-archived" class="form-label">Archived in Readwise</label>
+    <select id="surfacer-archived" class="form-select form-select-sm">
+      <option value="" selected>Either</option>
+      <option value="no">Not archived</option>
+      <option value="yes">Archived</option>
+    </select>
+  </div>
 </form>
 
 {% if surfacer.posts.size > 0 %}
@@ -77,6 +85,7 @@ container_class: container-fluid
     var MIN_LIKES_KEY = 'surfacer-min-likes'
     var MIN_LIKES_PER_100_KEY = 'surfacer-min-likes-per-100'
     var MAX_FREE_SUBSCRIBERS_KEY = 'surfacer-max-free-subscribers'
+    var ARCHIVED_KEY = 'surfacer-archived'
     try {
       var days = localStorage.getItem(DAYS_KEY)
       if ($('#surfacer-days option').filter(function () { return this.value === days }).length) $('#surfacer-days').val(days)
@@ -86,6 +95,8 @@ container_class: container-fluid
       if (minLikesPer100 !== null) $('#surfacer-min-likes-per-100').val(minLikesPer100)
       var maxFreeSubscribers = localStorage.getItem(MAX_FREE_SUBSCRIBERS_KEY)
       if (maxFreeSubscribers !== null) $('#surfacer-max-free-subscribers').val(maxFreeSubscribers)
+      var archived = localStorage.getItem(ARCHIVED_KEY)
+      if ($('#surfacer-archived option').filter(function () { return this.value === archived }).length) $('#surfacer-archived').val(archived)
     } catch (e) {}
 
     // Each named by its author, as the rows are, from a post of theirs in the table (it may have been saved by another name)
@@ -101,7 +112,8 @@ container_class: container-fluid
     // Only the posts of the last so many days, as the dropdown says, with at least as many likes and likes per 100 free
     // subscribers as the boxes say, and at most as many free subscribers as its box says (none while it's empty), of the
     // newsletters not excluded. A post whose newsletter's free subscribers aren't known (-1) is shown only while the likes
-    // per 100 box is 0 and the free subscribers box is empty
+    // per 100 box is 0 and the free subscribers box is empty. Archived or not in Readwise, as its dropdown says (a post not
+    // known to be either is neither)
     $.fn.dataTable.ext.search.push(function (settings, data, index) {
       var api = new $.fn.dataTable.Api(settings)
       if (api.table().node().id !== 'surfacer') return true
@@ -115,6 +127,8 @@ container_class: container-fluid
         var freeSubscribers = Number(row.dataset.freeSubscribers)
         if (freeSubscribers < 0 || freeSubscribers > Number(maxFreeSubscribers)) return false
       }
+      var archivedShown = $('#surfacer-archived').val()
+      if (archivedShown !== '' && row.dataset.archived !== archivedShown) return false
       var days = Number($('#surfacer-days').val())
       // Back from when they were fetched, as the fetch counts, so the last 180 days are just the posts it fetched
       return Date.parse(row.dataset.postDate) >= Date.parse('{{ surfacer.fetched_at }}') - days * 24 * 60 * 60 * 1000
@@ -132,7 +146,8 @@ container_class: container-fluid
       order: [[4, 'desc']],
       columnDefs: [
         { targets: [1, 2, 3, 4, 5], className: 'text-end' },
-        { targets: 6, orderable: false, className: 'text-center' }
+        { targets: 6, className: 'text-center' },
+        { targets: 7, orderable: false, className: 'text-center' }
       ]
     })
 
@@ -197,6 +212,13 @@ container_class: container-fluid
       table.draw()
     })
 
+    $('#surfacer-archived').on('change', function () {
+      try {
+        localStorage.setItem(ARCHIVED_KEY, this.value)
+      } catch (e) {}
+      table.draw()
+    })
+
     $('#surfacer-max-free-subscribers').on('input', function () {
       try {
         localStorage.setItem(MAX_FREE_SUBSCRIBERS_KEY, this.value)
@@ -213,7 +235,7 @@ container_class: container-fluid
 <div class="table-responsive mb-5">
   <table id="surfacer" class="table dataTable dt-in-place">
     <colgroup>
-      <col><col><col><col><col><col><col>
+      <col><col><col><col><col><col><col><col>
     </colgroup>
     <thead>
       <tr>
@@ -223,12 +245,13 @@ container_class: container-fluid
         <th class="text-end dt-type-numeric dt-orderable-asc dt-orderable-desc"><div class="dt-column-header"><div class="dt-column-title">Free subscribers</div><div class="dt-column-order"></div></div></th>
         <th class="text-end dt-type-numeric dt-orderable-asc dt-orderable-desc dt-ordering-desc"><div class="dt-column-header"><div class="dt-column-title">Likes per 100 free subscribers</div><div class="dt-column-order"></div></div></th>
         <th class="text-end dt-type-numeric dt-orderable-asc dt-orderable-desc"><div class="dt-column-header"><div class="dt-column-title">Posts in past {{ surfacer.days }} days</div><div class="dt-column-order"></div></div></th>
+        <th class="text-center dt-orderable-asc dt-orderable-desc"><div class="dt-column-header"><div class="dt-column-title">Archived in Readwise</div><div class="dt-column-order"></div></div></th>
         <th class="text-center dt-orderable-none" data-dt-order="disable"><div class="dt-column-header"><div class="dt-column-title">Exclude</div></div></th>
       </tr>
     </thead>
     <tbody>
       {% for post in surfacer.posts %}
-      <tr data-post-date="{{ post.post_date }}" data-likes="{{ post.likes | default: 0 }}" data-likes-per-hundred="{{ post.likes_per_100_free_subscribers_sort }}" data-free-subscribers="{{ post.free_subscribers_sort }}" data-newsletter-url="{{ post.newsletter_url }}" data-author="{{ post.author | escape }}">
+      <tr data-post-date="{{ post.post_date }}" data-likes="{{ post.likes | default: 0 }}" data-likes-per-hundred="{{ post.likes_per_100_free_subscribers_sort }}" data-free-subscribers="{{ post.free_subscribers_sort }}" data-newsletter-url="{{ post.newsletter_url }}" data-archived="{% if post.readwise_archived == true %}yes{% elsif post.readwise_archived == false %}no{% endif %}" data-author="{{ post.author | escape }}">
         {%- comment -%} text-break: a long word breaks rather than spilling out of the column {%- endcomment %}
         <td class="text-break">
           <a target="_blank" href="{{ post.post_url }}">{{ post.title }}</a> ·
@@ -241,6 +264,7 @@ container_class: container-fluid
         <td class="text-end dt-type-numeric" data-sort="{{ post.free_subscribers_sort }}">{{ post.free_subscribers_shown }}</td>
         <td class="text-end dt-type-numeric" data-sort="{{ post.likes_per_100_free_subscribers_sort }}">{{ post.likes_per_100_free_subscribers_shown }}</td>
         <td class="text-end dt-type-numeric">{{ post.newsletter_posts }}</td>
+        <td class="text-center" data-sort="{% if post.readwise_archived %}1{% else %}0{% endif %}">{% if post.readwise_archived %}<i class="bi bi-check-lg" title="Archived in Readwise"></i><span class="visually-hidden">Yes</span>{% endif %}</td>
         <td class="text-center">
           <button type="button" class="btn btn-link p-0 surfacer-exclude" title="Exclude {{ post.author | escape }}" aria-label="Exclude {{ post.author | escape }}"><i class="bi bi-eye-slash"></i></button>
         </td>

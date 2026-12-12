@@ -4,16 +4,23 @@ module Readwise
   TRACKING_PARAMS = /\A(utm_.*|fbclid|gclid|mc_cid|mc_eid|_bhlid|triedRedirect)\z/
 
   # The documents archived since a time, oldest first, with source_url, title, author, summary, image_url and
-  # last_moved_at. Each source_url is clean_url's
+  # last_moved_at. Each source_url is clean_url's. Readwise lists 100 a page, so it pages through them
   def self.archived_since(time, token: ENV.fetch('READWISE_ACCESS_TOKEN'))
-    response = Faraday.get('https://readwise.io/api/v3/list', { location: 'archive', updatedAfter: time.iso8601 },
-                           { 'Authorization' => "Token #{token}" })
-    raise "Readwise: #{response.status}" unless response.success?
+    results = []
+    cursor = nil
+    loop do
+      response = Faraday.get('https://readwise.io/api/v3/list', { location: 'archive', updatedAfter: time.iso8601, pageCursor: cursor }.compact,
+                             { 'Authorization' => "Token #{token}" })
+      raise "Readwise: #{response.status}" unless response.success?
 
-    JSON.parse(response.body)['results']
-        .select { |r| Time.parse(r['last_moved_at']) >= time }
-        .sort_by { |r| Time.parse(r['last_moved_at']) }
-        .each { |r| r['source_url'] = clean_url(r['source_url']) }
+      page = JSON.parse(response.body)
+      results.concat(page['results'])
+      break unless (cursor = page['nextPageCursor'])
+    end
+    results
+      .select { |r| Time.parse(r['last_moved_at']) >= time }
+      .sort_by { |r| Time.parse(r['last_moved_at']) }
+      .each { |r| r['source_url'] = clean_url(r['source_url']) }
   end
 
   # Of the last 50 links archived in the last week, oldest first, so the newest is posted last and sits on top, those

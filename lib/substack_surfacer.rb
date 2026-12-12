@@ -37,6 +37,7 @@ module SubstackSurfacer
       # Most failing means something's wrong (Cloudflare, say): keep the posts fetched last time rather than a page of few
       raise Error, "#{failed.size} of #{newsletters.size} newsletters failed" if failed.size > newsletters.size / 2
 
+      mark_archived(posts, since)
       Fetched.write(:substack_surfacer, { 'fetched_at' => fetched_at.iso8601, 'days' => DAYS, 'posts' => posts.sort_by { |p| p['post_date'] }.reverse })
       puts "Substack Surfacer: #{posts.size} posts from #{posts.uniq { |p| p['newsletter_url'] }.size} newsletters (#{failed.size} failed)"
     end
@@ -89,6 +90,27 @@ module SubstackSurfacer
         post['free_subscribers'] = subscribers
         post['likes_per_100_free_subscribers'] = (100.0 * post['likes'] / count).round(6) if count&.positive? && post['likes']
       end
+    end
+
+    # Marks each post readwise_archived, true if Stephen's archived it in Readwise Reader since +since+ (as READWISE_ACCESS_TOKEN),
+    # false if not. Without the token, or if Readwise fails, leaves it unmarked (nil), as not known
+    def mark_archived(posts, since)
+      return if ENV['READWISE_ACCESS_TOKEN'].blank?
+
+      archived = Readwise.archived_since(since).flat_map { |document| post_keys(document['source_url']) }.to_set
+      posts.each { |post| post['readwise_archived'] = post_keys(post['post_url'], post['post_id']).any? { |key| archived.include?(key) } }
+    rescue RuntimeError, Faraday::Error, JSON::ParserError => e
+      puts "⚠️  Readwise: #{e.message.truncate(100)}, so not which posts are archived there"
+    end
+
+    # What a link to a post is known by: its host (without www.) and path, and its id when the link has it, as Substack's
+    # links to a post on substack.com do (substack.com/@someone/note/p-123, substack.com/home/post/p-123)
+    def post_keys(url, id = nil)
+      uri = URI(url.to_s)
+      id ||= uri.path[%r{/p-(\d+)\z}, 1]
+      ["#{uri.host.to_s.delete_prefix('www.')}#{uri.path.chomp('/')}", ("id:#{id}" if id)].compact
+    rescue URI::InvalidURIError
+      []
     end
 
     # For the page's template: when they were fetched, and the posts with what the table sorts by, in the order the table

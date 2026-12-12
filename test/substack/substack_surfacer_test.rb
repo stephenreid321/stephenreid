@@ -1,6 +1,9 @@
 require 'test_config'
+require 'helpers/readwise_helpers'
 
 class SubstackSurfacerTest < ActiveSupport::TestCase
+  include ReadwiseHelpers
+
   # Its path: a stub with a pattern matches the path alone (substack.com's, with any query)
   PROFILE_PAGE = %r{\A/@stephenreid\z}
 
@@ -29,9 +32,9 @@ class SubstackSurfacerTest < ActiveSupport::TestCase
     end
   end
 
-  def fetch(token: nil)
+  def fetch(token: nil, readwise: nil)
     out = nil
-    data = fetched_after { out = with_env('SUBSTACK_TOKEN' => token) { capture_io { SubstackSurfacer.fetch }.first } }
+    data = fetched_after { out = with_env('SUBSTACK_TOKEN' => token, 'READWISE_ACCESS_TOKEN' => readwise) { capture_io { SubstackSurfacer.fetch }.first } }
     [data['substack_surfacer'], out]
   end
 
@@ -137,6 +140,45 @@ class SubstackSurfacerTest < ActiveSupport::TestCase
     error = assert_raises(SubstackSurfacer::Error) { capture_io { with_fetched { SubstackSurfacer.fetch } } }
 
     assert_equal '2 of 3 newsletters failed', error.message
+  end
+
+  test "marks the posts archived in Readwise, by their link, with or without www. and trackers, or by Substack's link to the post's id" do
+    archive = [
+      archived('https://one.substack.com/p/1?utm_source=share&r=abc', 1.day.ago),
+      archived('https://www.two.com/p/2/', 1.day.ago),
+      archived('https://substack.com/@someone/note/p-3?r=abc', 1.day.ago),
+      archived('https://elsewhere.com/p/4', 1.day.ago)
+    ]
+    stub_http do |stub|
+      stub.get(PROFILE_PAGE) { [200, {}, preloads('profile' => { 'subscriptions' => [subscription('one'), subscription('two', 'two.com')] })] }
+      stub_newsletter(stub, 'https://one.substack.com', [post(1, 1.day.ago, canonical_url: 'https://one.substack.com/p/1'),
+                                                         post(3, 2.days.ago, canonical_url: 'https://one.substack.com/p/3'),
+                                                         post(4, 2.days.ago, canonical_url: 'https://one.substack.com/p/4')])
+      stub_newsletter(stub, 'https://two.com', [post(2, 1.day.ago, canonical_url: 'https://two.com/p/2')])
+      stub.get('https://readwise.io/api/v3/list') do |env|
+        # A page of two, then the rest
+        env.params['pageCursor'] ? json('results' => archive.drop(2)) : json('results' => archive.take(2), 'nextPageCursor' => 'next')
+      end
+    end
+
+    data, = fetch(readwise: 'token')
+
+    assert_equal({ 1 => true, 2 => true, 3 => true, 4 => false }, data['posts'].to_h { |p| [p['post_id'], p['readwise_archived']] })
+  end
+
+  test "leaves the posts unmarked, as not known, without Readwise's token or when Readwise fails" do
+    stub_http do |stub|
+      stub.get(PROFILE_PAGE) { [200, {}, preloads('profile' => { 'subscriptions' => [subscription('one')] })] }
+      stub_newsletter(stub, 'https://one.substack.com', [post(1, 1.day.ago)])
+      stub.get('https://readwise.io/api/v3/list') { [401, {}, ''] }
+    end
+
+    without, = fetch
+    failed, out = fetch(readwise: 'expired')
+
+    assert_nil without['posts'].first['readwise_archived']
+    assert_nil failed['posts'].first['readwise_archived']
+    assert_match(/Readwise: 401/, out)
   end
 
   test "for the page: each post with what it's sorted by, best first, leaving out those skipped" do

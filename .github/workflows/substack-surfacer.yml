@@ -32,11 +32,13 @@ jobs:
       uses: $/.github/actions/setup-ruby
 
     # Fails, saving nothing, if most newsletters do: the site then keeps the posts last saved
-    # Signed in as Stephen, it fetches the subscriptions hidden from his profile too
+    # Signed in as Stephen, it fetches the subscriptions hidden from his profile too, and with Readwise's token marks the
+    # posts he's archived in Readwise Reader
     - name: Fetch the posts
       run: bundle exec rake data:substack_surfacer
       env:
         SUBSTACK_TOKEN: ${{ secrets.SUBSTACK_TOKEN }}
+        READWISE_ACCESS_TOKEN: ${{ secrets.READWISE_ACCESS_TOKEN }}
 
     - name: Save the posts
       uses: $/.github/actions/fetched
