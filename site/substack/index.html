@@ -5,7 +5,8 @@ container_class: container-fluid
 ---
 {%- comment -%}
   The last 90 days' posts of the newsletters I subscribe to on Substack (lib/substack_surfacer.rb, fetched every three
-  hours by substack-surfacer.yml), sorted by likes per 100 free subscribers. The dropdown shows those of the last 90, 30,
+  hours by substack-surfacer.yml), sorted by likes per 100 free subscribers. The search box shows the posts with the
+  words searched for, the dropdown shows those of the last 90, 30,
   7, 3 or 1 days, and the boxes those with at least so many likes and likes per 100 free subscribers
 {%- endcomment -%}
 {% assign surfacer = site.data.substack_surfacer %}
@@ -15,6 +16,10 @@ container_class: container-fluid
 </p>
 
 <form id="surfacer-filters" class="row g-3 align-items-end mb-3" onsubmit="return false">
+  <div class="col-auto">
+    <label for="surfacer-search" class="form-label">Search</label>
+    <input id="surfacer-search" type="search" class="form-control form-control-sm">
+  </div>
   <div class="col-auto">
     <label for="surfacer-days" class="form-label">Posted in the last</label>
     <select id="surfacer-days" class="form-select form-select-sm">
@@ -106,7 +111,7 @@ container_class: container-fluid
       lengthChange: false,
       // The widths _core.scss gives the columns, not those DataTables would measure
       autoWidth: false,
-      // No search box (not searching: false, which would turn off the dropdown's filter too), and so no row above the table
+      // No row above the table: its search box is #surfacer-search, among the filters, so the table doesn't move when it starts
       layout: { topStart: null, topEnd: null },
       // As lib/substack_surfacer.rb's for_template orders the posts, so they don't move when the table first sorts them
       order: [[4, 'desc']],
@@ -150,6 +155,11 @@ container_class: container-fluid
     table.on('draw', function () {
       $('#surfacer-count').text(table.rows({ search: 'applied' }).count())
     }).draw()
+
+    // Posts whose title, subtitle or author has the words searched for, as DataTables searches
+    $('#surfacer-search').on('input', function () {
+      table.search(this.value).draw()
+    })
 
     $('#surfacer-days').on('change', function () {
       try {
