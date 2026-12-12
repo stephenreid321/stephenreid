@@ -20,8 +20,12 @@ class ReadwisePostingTest < ActiveSupport::TestCase
 
   test 'posts to Bluesky, oldest first, what is not on Bluesky yet, as a card for each link' do
     records = []
+    sessions = 0
     stub_readwise(%w[https://a.com/1 https://a.com/2 https://a.com/3]) do |stub|
-      stub.post("#{BSKY}com.atproto.server.createSession") { json('did' => 'did:me', 'accessJwt' => 'jwt') }
+      stub.post("#{BSKY}com.atproto.server.createSession") do
+        sessions += 1
+        json('did' => 'did:me', 'accessJwt' => 'jwt')
+      end
       stub.get("#{BSKY}app.bsky.feed.getAuthorFeed") do
         json('feed' => [{ 'post' => { 'record' => { 'embed' => { 'external' => { 'uri' => 'https://a.com/2?utm_source=x' } } } } }])
       end
@@ -35,6 +39,8 @@ class ReadwisePostingTest < ActiveSupport::TestCase
 
     assert_equal "https://a.com/1\nhttps://a.com/3\n", out
     assert_equal ['Bearer jwt'], records.map(&:first).uniq
+    # Once for the run, not for each record: Bluesky refuses sign-ins past a few dozen (429)
+    assert_equal 1, sessions
     record = records.first.last
 
     assert_equal 'did:me', record['repo']
@@ -66,8 +72,12 @@ class ReadwisePostingTest < ActiveSupport::TestCase
 
   test 'adds to Semble, oldest first, what is not among its cards yet, as URL cards on the Bluesky account' do
     records = []
+    sessions = 0
     stub_readwise(%w[https://a.com/1 https://a.com/2 https://a.com/3]) do |stub|
-      stub.post("#{BSKY}com.atproto.server.createSession") { json('did' => 'did:me', 'accessJwt' => 'jwt') }
+      stub.post("#{BSKY}com.atproto.server.createSession") do
+        sessions += 1
+        json('did' => 'did:me', 'accessJwt' => 'jwt')
+      end
       stub.get("#{BSKY}com.atproto.repo.listRecords") do |env|
         assert_equal({ 'repo' => 'did:me', 'collection' => 'network.cosmik.card', 'limit' => '100' }, env.params)
         json('records' => [{ 'value' => { 'type' => 'URL', 'content' => { 'url' => 'https://a.com/2?utm_source=x' } } },
@@ -84,6 +94,8 @@ class ReadwisePostingTest < ActiveSupport::TestCase
     # Not 2, a card already; 3 only has a note about it
     assert_equal "https://a.com/1\nhttps://a.com/3\n", out
     assert_equal ['Bearer jwt'], records.map(&:first).uniq
+    # Once for the run, not for each record: Bluesky refuses sign-ins past a few dozen (429)
+    assert_equal 1, sessions
     record = records.first.last
 
     assert_equal %w[did:me network.cosmik.card], record.values_at('repo', 'collection')

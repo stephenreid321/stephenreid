@@ -68,6 +68,28 @@ class LintTest < ActiveSupport::TestCase
     assert_equal written.uniq.sort, cached.uniq.sort
   end
 
+  # The names of data/fetched's files that code reads or writes, as Fetched.read(:name) and Fetched.write(:name)
+  def fetched_names(source, verb)
+    source.scan(/Fetched\.#{verb}\(:(\w+)/).flatten.uniq
+  end
+
+  test 'every file of data/fetched that code reads is one that code writes, as a misspelt name reads as empty' do
+    assert_equal %w[places], fetched_names("Fetched.read(:places)\nFetched.write(:places, x)\nFetched.read(:places, {})", :read)
+    sources = Dir[File.join(ROOT, '{lib,site/_plugins}/*.rb')].map { |path| File.read(path, encoding: 'UTF-8') }.join("\n")
+
+    assert_empty fetched_names(sources, :read) - fetched_names(sources, :write)
+  end
+
+  # A date that's the machine's: Stockholm's on Stephen's Mac, UTC's on GitHub's runners
+  MACHINE_DATE = /\bDate\.today\b|\bTime\.now\.to_date\b|\bDateTime\.now\.to_date\b/
+
+  test "code says whose today it means, Stockholm's or UTC's, never the machine's" do
+    ['Date.today', '::Date.today - 7', 'today: Date.today', 'Time.now.to_date'].each { |code| assert_match MACHINE_DATE, code }
+    ['Time.zone.today', 'Time.now.utc.to_date', 'Date.current', 'x.today', 'event.start_time.to_date'].each { |code| refute_match MACHINE_DATE, code }
+
+    tracked('lib/*.rb', 'site/_plugins/*.rb', 'config/*.rb').each { |path| refute_match MACHINE_DATE, read(path), "#{path}: use Time.zone.today (Stockholm's) or Time.now.utc.to_date" }
+  end
+
   test 'site.yml restores every cache' do
     caches = read('.github/actions/fetched/action.yml').scan(/^\s+(\w+)\) paths=/).flatten
 

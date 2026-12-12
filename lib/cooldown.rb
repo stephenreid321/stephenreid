@@ -12,8 +12,8 @@ module Cooldown
     raise "#{name}: released #{format('%.1f', age / 86_400)} days ago, under the #{DAYS}-day cooldown" if age < DAYS * 86_400
   end
 
-  # The date DAYS days ago, for npm install --before
-  def self.before(today: Date.today)
+  # The date DAYS days ago in UTC, for npm install --before, as PackageUpdates#newest counts it
+  def self.before(today: Time.now.utc.to_date)
     (today - DAYS).iso8601
   end
 end
