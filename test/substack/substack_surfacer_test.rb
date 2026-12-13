@@ -194,6 +194,13 @@ class SubstackSurfacerTest < ActiveSupport::TestCase
     assert_equal [10.0, 1000.0, -1], page['posts'].pluck('free_subscribers_sort')
   end
 
+  test "for the page: each post's words, shown with commas, and -1 to sort by when Substack didn't say" do
+    posts = [post(1, 1.day.ago).merge('word_count' => 1712), post(2, 1.day.ago).merge('word_count' => nil)]
+    page = with_fetched(substack_surfacer: { 'fetched_at' => 'now', 'days' => 180, 'posts' => posts }) { SubstackSurfacer.for_template }
+
+    assert_equal([[1712, '1,712'], [-1, nil]], page['posts'].map { |p| p.values_at('word_count_sort', 'word_count_shown') })
+  end
+
   test 'shows numbers to three significant figures, and reads the subscriber counts Substack shows' do
     { 225.4 => '225', 71.94 => '71.9', 0.41666 => '0.417', 9.996 => '10.0', 0 => '0', 1234.5 => '1230' }.each do |n, shown|
       assert_equal shown, SubstackSurfacer.significant_figures(n), n

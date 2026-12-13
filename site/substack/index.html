@@ -8,7 +8,7 @@ container_class: container-fluid
   hours by substack-surfacer.yml), sorted by likes per 100 free subscribers. The search box shows the posts with the
   words searched for, the dropdown shows those of the last 180, 90, 30,
   7, 3 or 1 days, and the boxes those with at least so many likes and likes per 100 free subscribers, and with at most so
-  many free subscribers. The Readwise dropdown shows those archived in Readwise Reader, or not
+  many free subscribers and words. The Readwise dropdown shows those archived in Readwise Reader, or not
 {%- endcomment -%}
 {% assign surfacer = site.data.substack_surfacer %}
 <p class="lead">
@@ -16,12 +16,15 @@ container_class: container-fluid
   <a target="_blank" href="https://substack.com/@stephenreid">newsletters I subscribe to on Substack</a>
 </p>
 
+{%- comment -%}
+  On a phone or tablet, Search across the page and the rest in pairs, each box as wide as the other; wider, each as wide as it needs
+{%- endcomment %}
 <form id="surfacer-filters" class="row g-3 align-items-end mb-3" onsubmit="return false">
-  <div class="col-auto">
+  <div class="col-12 col-lg-auto">
     <label for="surfacer-search" class="form-label">Search</label>
     <input id="surfacer-search" type="search" class="form-control form-control-sm">
   </div>
-  <div class="col-auto">
+  <div class="col-6 col-lg-auto">
     <label for="surfacer-days" class="form-label">Posted in the last</label>
     <select id="surfacer-days" class="form-select form-select-sm">
       <option value="180" selected>180 days</option>
@@ -32,25 +35,29 @@ container_class: container-fluid
       <option value="1">1 day</option>
     </select>
   </div>
-  <div class="col-auto">
-    <label for="surfacer-min-likes" class="form-label">Minimum likes</label>
-    <input id="surfacer-min-likes" type="number" min="0" step="1" value="0" inputmode="numeric" class="form-control form-control-sm">
-  </div>
-  <div class="col-auto">
-    <label for="surfacer-min-likes-per-100" class="form-label">Minimum likes per 100 free subscribers</label>
-    <input id="surfacer-min-likes-per-100" type="number" min="0" step="any" value="0" inputmode="decimal" class="form-control form-control-sm">
-  </div>
-  <div class="col-auto">
-    <label for="surfacer-max-free-subscribers" class="form-label">Max free subscribers</label>
-    <input id="surfacer-max-free-subscribers" type="number" min="0" step="1" inputmode="numeric" class="form-control form-control-sm">
-  </div>
-  <div class="col-auto">
+  <div class="col-6 col-lg-auto">
     <label for="surfacer-archived" class="form-label">Archived in Readwise</label>
     <select id="surfacer-archived" class="form-select form-select-sm">
       <option value="" selected>Either</option>
       <option value="no">Not archived</option>
       <option value="yes">Archived</option>
     </select>
+  </div>
+  <div class="col-6 col-lg-auto">
+    <label for="surfacer-min-likes" class="form-label">Min likes</label>
+    <input id="surfacer-min-likes" type="number" min="0" step="1" inputmode="numeric" class="form-control form-control-sm">
+  </div>
+  <div class="col-6 col-lg-auto">
+    <label for="surfacer-min-likes-per-100" class="form-label">Min likes per 100 free subscribers</label>
+    <input id="surfacer-min-likes-per-100" type="number" min="0" step="any" inputmode="decimal" class="form-control form-control-sm">
+  </div>
+  <div class="col-6 col-lg-auto">
+    <label for="surfacer-max-free-subscribers" class="form-label">Max free subscribers</label>
+    <input id="surfacer-max-free-subscribers" type="number" min="0" step="1" inputmode="numeric" class="form-control form-control-sm">
+  </div>
+  <div class="col-6 col-lg-auto">
+    <label for="surfacer-max-words" class="form-label">Max words</label>
+    <input id="surfacer-max-words" type="number" min="0" step="1" inputmode="numeric" class="form-control form-control-sm">
   </div>
 </form>
 
@@ -80,21 +87,25 @@ container_class: container-fluid
       } catch (e) {}
     }
 
-    // The days dropdown and the boxes, as this browser last left them, so they're the same next time
+    // The days dropdown and the boxes, as this browser last left them, so they're the same next time. A minimum of 0, as
+    // the boxes once started at, is left blank, as they start now: either lets every post through
     var DAYS_KEY = 'surfacer-days'
     var MIN_LIKES_KEY = 'surfacer-min-likes'
     var MIN_LIKES_PER_100_KEY = 'surfacer-min-likes-per-100'
     var MAX_FREE_SUBSCRIBERS_KEY = 'surfacer-max-free-subscribers'
+    var MAX_WORDS_KEY = 'surfacer-max-words'
     var ARCHIVED_KEY = 'surfacer-archived'
     try {
       var days = localStorage.getItem(DAYS_KEY)
       if ($('#surfacer-days option').filter(function () { return this.value === days }).length) $('#surfacer-days').val(days)
       var minLikes = localStorage.getItem(MIN_LIKES_KEY)
-      if (minLikes !== null) $('#surfacer-min-likes').val(minLikes)
+      if (minLikes !== null && minLikes !== '0') $('#surfacer-min-likes').val(minLikes)
       var minLikesPer100 = localStorage.getItem(MIN_LIKES_PER_100_KEY)
-      if (minLikesPer100 !== null) $('#surfacer-min-likes-per-100').val(minLikesPer100)
+      if (minLikesPer100 !== null && minLikesPer100 !== '0') $('#surfacer-min-likes-per-100').val(minLikesPer100)
       var maxFreeSubscribers = localStorage.getItem(MAX_FREE_SUBSCRIBERS_KEY)
       if (maxFreeSubscribers !== null) $('#surfacer-max-free-subscribers').val(maxFreeSubscribers)
+      var maxWords = localStorage.getItem(MAX_WORDS_KEY)
+      if (maxWords !== null) $('#surfacer-max-words').val(maxWords)
       var archived = localStorage.getItem(ARCHIVED_KEY)
       if ($('#surfacer-archived option').filter(function () { return this.value === archived }).length) $('#surfacer-archived').val(archived)
     } catch (e) {}
@@ -110,9 +121,9 @@ container_class: container-fluid
     }
 
     // Only the posts of the last so many days, as the dropdown says, with at least as many likes and likes per 100 free
-    // subscribers as the boxes say, and at most as many free subscribers as its box says (none while it's empty), of the
+    // subscribers as the boxes say, and at most as many free subscribers and words as theirs say (none while empty), of the
     // newsletters not excluded. A post whose newsletter's free subscribers aren't known (-1) is shown only while the likes
-    // per 100 box is 0 and the free subscribers box is empty. Archived or not in Readwise, as its dropdown says (a post not
+    // per 100 box is 0 and the free subscribers box is empty, and one whose words aren't (-1) only while the words box is. Archived or not in Readwise, as its dropdown says (a post not
     // known to be either is neither)
     $.fn.dataTable.ext.search.push(function (settings, data, index) {
       var api = new $.fn.dataTable.Api(settings)
@@ -126,6 +137,11 @@ container_class: container-fluid
       if (maxFreeSubscribers !== '') {
         var freeSubscribers = Number(row.dataset.freeSubscribers)
         if (freeSubscribers < 0 || freeSubscribers > Number(maxFreeSubscribers)) return false
+      }
+      var maxWords = $('#surfacer-max-words').val()
+      if (maxWords !== '') {
+        var words = Number(row.dataset.wordCount)
+        if (words < 0 || words > Number(maxWords)) return false
       }
       var archivedShown = $('#surfacer-archived').val()
       if (archivedShown !== '' && row.dataset.archived !== archivedShown) return false
@@ -143,11 +159,11 @@ container_class: container-fluid
       // No row above the table: its search box is #surfacer-search, among the filters, so the table doesn't move when it starts
       layout: { topStart: null, topEnd: null },
       // As lib/substack_surfacer.rb's for_template orders the posts, so they don't move when the table first sorts them
-      order: [[4, 'desc']],
+      order: [[5, 'desc']],
       columnDefs: [
-        { targets: [1, 2, 3, 4, 5], className: 'text-end' },
-        { targets: 6, className: 'text-center' },
-        { targets: 7, orderable: false, className: 'text-center' }
+        { targets: [1, 2, 3, 4, 5, 6], className: 'text-end' },
+        { targets: 7, className: 'text-center' },
+        { targets: 8, orderable: false, className: 'text-center' }
       ]
     })
 
@@ -225,6 +241,13 @@ container_class: container-fluid
       } catch (e) {}
       table.draw()
     })
+
+    $('#surfacer-max-words').on('input', function () {
+      try {
+        localStorage.setItem(MAX_WORDS_KEY, this.value)
+      } catch (e) {}
+      table.draw()
+    })
   })
 </script>
 
@@ -235,12 +258,13 @@ container_class: container-fluid
 <div class="table-responsive mb-5">
   <table id="surfacer" class="table dataTable dt-in-place">
     <colgroup>
-      <col><col><col><col><col><col><col><col>
+      <col><col><col><col><col><col><col><col><col>
     </colgroup>
     <thead>
       <tr>
         <th class="dt-orderable-asc dt-orderable-desc"><div class="dt-column-header"><div class="dt-column-title">Post</div><div class="dt-column-order"></div></div></th>
         <th class="text-end dt-orderable-asc dt-orderable-desc"><div class="dt-column-header"><div class="dt-column-title">Date</div><div class="dt-column-order"></div></div></th>
+        <th class="text-end dt-type-numeric dt-orderable-asc dt-orderable-desc"><div class="dt-column-header"><div class="dt-column-title">Words</div><div class="dt-column-order"></div></div></th>
         <th class="text-end dt-type-numeric dt-orderable-asc dt-orderable-desc"><div class="dt-column-header"><div class="dt-column-title">Likes</div><div class="dt-column-order"></div></div></th>
         <th class="text-end dt-type-numeric dt-orderable-asc dt-orderable-desc"><div class="dt-column-header"><div class="dt-column-title">Free subscribers</div><div class="dt-column-order"></div></div></th>
         <th class="text-end dt-type-numeric dt-orderable-asc dt-orderable-desc dt-ordering-desc"><div class="dt-column-header"><div class="dt-column-title">Likes per 100 free subscribers</div><div class="dt-column-order"></div></div></th>
@@ -251,7 +275,7 @@ container_class: container-fluid
     </thead>
     <tbody>
       {% for post in surfacer.posts %}
-      <tr data-post-date="{{ post.post_date }}" data-likes="{{ post.likes | default: 0 }}" data-likes-per-hundred="{{ post.likes_per_100_free_subscribers_sort }}" data-free-subscribers="{{ post.free_subscribers_sort }}" data-newsletter-url="{{ post.newsletter_url }}" data-archived="{% if post.readwise_archived == true %}yes{% elsif post.readwise_archived == false %}no{% endif %}" data-author="{{ post.author | escape }}">
+      <tr data-post-date="{{ post.post_date }}" data-likes="{{ post.likes | default: 0 }}" data-likes-per-hundred="{{ post.likes_per_100_free_subscribers_sort }}" data-free-subscribers="{{ post.free_subscribers_sort }}" data-word-count="{{ post.word_count_sort }}" data-newsletter-url="{{ post.newsletter_url }}" data-archived="{% if post.readwise_archived == true %}yes{% elsif post.readwise_archived == false %}no{% endif %}" data-author="{{ post.author | escape }}">
         {%- comment -%} text-break: a long word breaks rather than spilling out of the column {%- endcomment %}
         <td class="text-break">
           <a target="_blank" href="{{ post.post_url }}">{{ post.title }}</a> ·
@@ -260,6 +284,7 @@ container_class: container-fluid
           {% if post.subtitle != '' %}<br><small class="text-body-secondary">{{ post.subtitle }}</small>{% endif %}
         </td>
         <td class="text-nowrap text-end" data-sort="{{ post.post_date }}">{{ post.post_day }}</td>
+        <td class="text-end dt-type-numeric" data-sort="{{ post.word_count_sort }}">{{ post.word_count_shown }}</td>
         <td class="text-end dt-type-numeric">{{ post.likes }}</td>
         <td class="text-end dt-type-numeric" data-sort="{{ post.free_subscribers_sort }}">{{ post.free_subscribers_shown }}</td>
         <td class="text-end dt-type-numeric" data-sort="{{ post.likes_per_100_free_subscribers_sort }}">{{ post.likes_per_100_free_subscribers_shown }}</td>

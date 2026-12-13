@@ -126,6 +126,9 @@ module SubstackSurfacer
                    'likes_per_100_free_subscribers_sort' => post['likes_per_100_free_subscribers'] || -1,
                    'likes_per_100_free_subscribers_shown' => significant_figures(post['likes_per_100_free_subscribers']),
                    'free_subscribers_shown' => post['free_subscribers']&.delete_suffix('+'),
+                   # -1 if Substack didn't say, as those sort last and the Max words box hides them
+                   'word_count_sort' => post['word_count'] || -1,
+                   'word_count_shown' => post['word_count']&.to_fs(:delimited),
                    'post_day' => Time.zone.parse(post['post_date']).strftime('%-d %b %H:%M'))
       end.sort_by.with_index { |post, i| [-post['likes_per_100_free_subscribers_sort'], i] }
       { 'fetched_at' => data['fetched_at'], 'days' => data['days'] || DAYS, 'posts' => posts }
