@@ -38,20 +38,20 @@ table.dataTable thead {
   table-layout: fixed;
   min-width: 64.25rem;
 
-  // Date, Words, Likes, Free subscribers, Likes per 100 free subscribers, Posts in the past 180 days, Archived in Readwise,
+  // Date, Likes, Free subscribers, Likes per 100 free subscribers, Words, Posts in the past 180 days, Archived in Readwise,
   // Exclude. Date's as wide as its longest (15 Aug 15:45) and its padding
   col:nth-child(2) { width: 8.75rem }
-  col:nth-child(3), col:nth-child(4), col:nth-child(8), col:nth-child(9) { width: 5.5rem }
-  col:nth-child(5) { width: 8rem }
-  col:nth-child(6) { width: 9rem }
+  col:nth-child(3), col:nth-child(6), col:nth-child(8), col:nth-child(9) { width: 5.5rem }
+  col:nth-child(4) { width: 8rem }
+  col:nth-child(5) { width: 9rem }
   col:nth-child(7) { width: 6rem }
 
   // 80rem wide, as each share is then at least what its heading needs; the page's padding is 1.5rem
   @media (min-width: 81.5rem) {
     col:nth-child(2) { width: 11% }
-    col:nth-child(3), col:nth-child(4), col:nth-child(8), col:nth-child(9) { width: 7% }
-    col:nth-child(5) { width: 10% }
-    col:nth-child(6) { width: 11.5% }
+    col:nth-child(3), col:nth-child(6), col:nth-child(8), col:nth-child(9) { width: 7% }
+    col:nth-child(4) { width: 10% }
+    col:nth-child(5) { width: 11.5% }
     col:nth-child(7) { width: 7.5% }
   }
 }
