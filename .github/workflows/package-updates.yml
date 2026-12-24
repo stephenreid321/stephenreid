@@ -3,7 +3,8 @@ name: Update packages
 # Updates the gems, the CDN files, the npm packages and the actions to the newest releases out of the 7-day cooldown
 # (rake packages:update, lib/package_updates.rb) and opens a pull request with the changes, or updates the one already
 # open, on the package-updates branch, which each run rebuilds from master. The Cloudflare Worker in cloudflare/ starts
-# it each night, as GitHub's own schedule starts runs late or not at all
+# it each night, as GitHub's own schedule starts runs late or not at all. package-updates-merge.yml merges the pull
+# request once its checks pass, if the PACKAGE_UPDATES_AUTO_MERGE variable is true
 #
 # Auth: the PACKAGE_UPDATES_TOKEN secret, a fine-grained token for this repo with Contents, Pull requests and Workflows:
 # Read and write. Not the workflow's own token: that can't push changes to workflow files (the actions' pins), and its
