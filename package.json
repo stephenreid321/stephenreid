@@ -9,6 +9,6 @@
     "eslint": "10.17.0",
     "globals": "17.15.1",
     "postcss-scss": "4.0.9",
-    "stylelint": "18.2.0"
+    "stylelint": "18.3.0"
   }
 }
